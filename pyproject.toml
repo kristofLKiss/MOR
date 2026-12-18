@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scikit-femm-mor"
+version = "0.4.0.dev0"
+description = "Cauer ladder reduction and physical outputs for scikit-femm"
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+dependencies = ["scikit-femm>=0.1,<0.2", "scikit-fem>=11,<12", "numpy>=2,<3", "scipy>=1.11,<2"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<9"]
+
+[tool.setuptools]
+py-modules = ["cln"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["scikit_femm_mor*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

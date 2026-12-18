@@ -33,4 +33,8 @@ schedule; --resume continues that same configuration. Timing-based decisions
 depend on the machine and calibration; identical anchor schedules are not
 promised. TEAM36 drivers use both public solver APIs and the supplied native
 example's internal checkpoint/mesh helpers. No dependency source is patched.
+
+The companion team36_cln_construction.tex contains the CLN construction
+appendix as a manuscript fragment; its citations and main-text references
+are resolved by the containing manuscript.
 """

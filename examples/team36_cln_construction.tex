@@ -1,0 +1,163 @@
+% Paste after Conclusions and before the bibliography.
+% Use \appendix only once in the complete manuscript; omit the next command
+% if another appendix already starts the appendix block.
+\appendix
+\section{Two-expansion CLN construction and conditioned coordinates}
+\label{app:cln-construction}
+
+This appendix specifies the fixed-material construction used in
+Section~\ref{sec:hybrid-model}. It specializes the current-driven matrix
+CLN formulation~\cite{morMatsuo2018} and the multiple-expansion
+recurrence~\cite{morKuriyama2019} to the constrained TEAM36 operators.
+Temperature dependence enters through the selection of construction
+states and the reuse policy; the recurrence itself uses fixed real
+matrices $K=K_j$, $M=M_j$ and load $\boldsymbol b$.
+After boundary elimination, $K$ is symmetric positive definite and
+$M$ is symmetric positive semidefinite. Nonconducting regions make
+$M$ singular, but its inverse is not required.
+
+\subsection{Field recurrence and shift transition}
+
+Let $\boldsymbol a_{2k-1}$ denote the raw magnetic modes and
+$\boldsymbol e_{2k}$ the auxiliary electric modes. The two shifted
+operators and their generation schedule are
+\begin{equation}
+ Q_0=K,\qquad Q_1=K+s_1M,\qquad
+ s_1=2\pi\,2000\ \mathrm{s}^{-1},\qquad
+ \iota(k)=
+ \begin{cases}
+ 0,&k=1,2,\\
+ 1,&k=3,\ldots,6.
+ \end{cases}
+ \label{eq:hybrid-shifts}
+\end{equation}
+The impressed-current initialization is
+\begin{equation}
+ \boldsymbol e_0=\boldsymbol 0,\qquad
+ Q_0\boldsymbol a_1=\boldsymbol b.
+ \label{eq:hybrid-cauer-init}
+\end{equation}
+Away from the shift transition, the magnetic update is
+\begin{equation}
+ Q_{\iota(k)}
+ (\boldsymbol a_{2k-1}-\boldsymbol a_{2k-3})
+ =\frac{M\boldsymbol e_{2k-2}}{\lambda_{2k-2}},
+ \qquad k=2,4,5,6.
+ \label{eq:hybrid-cauer-regular}
+\end{equation}
+After each magnetic update, compute
+\begin{align}
+ \lambda_{2k-1}
+ &=\boldsymbol a_{2k-1}^{\mathsf T}
+ Q_{\iota(k)}\boldsymbol a_{2k-1},
+ \label{eq:hybrid-cauer-lambda}\\
+ \boldsymbol e_{2k}
+ &=\boldsymbol e_{2k-2}
+   -\frac{\boldsymbol c_k}{\lambda_{2k-1}},&
+ \lambda_{2k}&=\boldsymbol e_{2k}^{\mathsf T}M\boldsymbol e_{2k}.
+ \label{eq:hybrid-cauer-electric}
+\end{align}
+Here $\boldsymbol c_k=\boldsymbol a_{2k-1}$ except at $k=3$,
+where the corrected vector below is used. In particular,
+$\boldsymbol e_2$ and $\lambda_2$ are obtained before generating
+$\boldsymbol a_3$. These equations follow Fig.~1 and the
+impressed-current initialization on p.~2 of~\cite{morKuriyama2019}.
+
+At the transition, the ordinary magnetic update is replaced by
+\begin{equation}
+ Q_1\boldsymbol a_5-Q_0\boldsymbol a_3
+ =\frac{M\boldsymbol e_4}{\lambda_4}.
+ \label{eq:hybrid-cauer-transition}
+\end{equation}
+The reconstruction vector is corrected using the preceding modes:
+\begin{align}
+ p_{2i-1}
+ &=-\frac{\boldsymbol a_5^{\mathsf T}Q_0\boldsymbol a_{2i-1}}
+              {\lambda_{2i-1}},\qquad i=1,2,\nonumber\\
+ \boldsymbol c_3=\boldsymbol a'_5
+ &=\boldsymbol a_5+p_1\boldsymbol a_1+p_3\boldsymbol a_3.
+ \label{eq:hybrid-cauer-correction}
+\end{align}
+This is the transition in Eqs.~(9)--(14) of~\cite{morKuriyama2019},
+with the source paper's transition index set to three.
+The raw vector determines
+$\lambda_5=\boldsymbol a_5^{\mathsf T}Q_1\boldsymbol a_5$
+and initializes the subsequent magnetic recurrence. The corrected
+vector $\boldsymbol a'_5$ is used in the electric update and field
+reconstruction. The two vectors therefore have distinct roles.
+
+\subsection{Basis conditioning and coordinate transformation}
+
+Collect the reconstruction vectors as
+\begin{equation}
+ C_j=[\boldsymbol a_1\ \boldsymbol a_3\ \boldsymbol a'_5\
+       \boldsymbol a_7\ \boldsymbol a_9\ \boldsymbol a_{11}].
+ \label{eq:hybrid-raw-basis}
+\end{equation}
+Their magnitudes can differ substantially. The implementation uses
+two-pass modified Gram--Schmidt in the $K_j$ metric. For column $k$,
+initialize $\boldsymbol q=\boldsymbol c_k$ and perform, on each pass,
+\begin{equation}
+ \boldsymbol q\leftarrow\boldsymbol q-
+ \boldsymbol u_\ell
+ (\boldsymbol u_\ell^{\mathsf T}K_j\boldsymbol q),
+ \qquad \ell=1,\ldots,k-1.
+ \label{eq:hybrid-orthogonalize}
+\end{equation}
+Then normalize by
+$\boldsymbol u_k=\boldsymbol q/
+\sqrt{\boldsymbol q^{\mathsf T}K_j\boldsymbol q}$.
+For independent retained columns, exact arithmetic gives
+\begin{equation}
+ U_j=[\boldsymbol u_1\ \cdots\ \boldsymbol u_6],\qquad
+ U_j^{\mathsf T}K_jU_j=I_6,\qquad
+ C_j=U_j\mathcal R_j,
+ \label{eq:hybrid-basis-map}
+\end{equation}
+where $\mathcal R_j$ is nonsingular and upper triangular.
+The implementation detects loss of an independent direction;
+all reported models retain six columns. Conditioning takes place
+alongside mode generation without replacing the raw recurrence
+vectors or changing its coefficients.
+
+Coordinates $\hat{\boldsymbol y}$ in $C_j$ and
+$\hat{\boldsymbol x}$ in $U_j$ describe the same field:
+\begin{equation}
+ \hat{\boldsymbol a}_{r,j}
+ =C_j\hat{\boldsymbol y}=U_j\hat{\boldsymbol x},\qquad
+ \hat{\boldsymbol x}=\mathcal R_j\hat{\boldsymbol y}.
+ \label{eq:hybrid-coordinate-change}
+\end{equation}
+Thus conditioning is an invertible change of coordinates within
+the generated CLN space. It introduces no additional truncation
+and uses no snapshot training. Projection in these coordinates
+gives Eqs.~\eqref{eq:hybrid-projection}--\eqref{eq:hybrid-network}.
+The implementation forms the projected matrices explicitly rather
+than replacing $K_{r,j}$ by an exact identity in floating-point arithmetic.
+
+\subsection{Relation to the generalized ladder circuit}
+
+In the circuit convention of~\cite{morKuriyama2019}, the odd
+coefficients are inductances and the even coefficients are conductances:
+\begin{equation}
+ L_{2k-1}=\lambda_{2k-1},\qquad
+ R_{2k}=\lambda_{2k}^{-1}.
+ \label{eq:hybrid-cauer-elements}
+\end{equation}
+At the positive shift, each resistor link with $k\geq3$ has a
+parallel inductor $-R_{2k}/s_1$. The transition also introduces
+\begin{equation}
+ L^*=-\frac{\lambda_5}
+ {s_1\lambda_4(\lambda_5+p_3\lambda_3)},
+ \label{eq:hybrid-cauer-extra}
+\end{equation}
+as specified by Fig.~3 and Eq.~(17) of~\cite{morKuriyama2019}.
+Consequently, the shifted circuit is not an ordinary ladder
+containing only positive resistors and inductors.
+The finite circuit termination corresponding to the matrix realization
+retains the last resistor link to ground together with its shifted
+parallel inductor. The production calculation uses the projected
+matrices instead of explicitly storing these auxiliary circuit elements.
+These fixed-material circuit relations do not supply an error bound
+for temperature-dependent reuse or for blending responses from
+different material anchors.
